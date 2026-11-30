@@ -11,8 +11,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.File
 
 private val Context.dataStore by preferencesDataStore(name = "editor_prefs")
@@ -62,63 +60,15 @@ class EditorRepository(private val context: Context) {
                 if (isDraft && n !in keep) f.delete()
             }
         }
-        val arr = JSONArray()
-        for (t in tabs) {
-            arr.put(
-                JSONObject()
-                    .put("id", t.id)
-                    .put("untitledNo", t.untitledNo)
-                    .put("uri", t.uri ?: JSONObject.NULL)
-                    .put("name", t.name ?: JSONObject.NULL)
-                    .put("dirty", t.dirty)
-                    .put("crlf", t.crlf)
-                    .put("selStart", t.selStart)
-                    .put("selEnd", t.selEnd)
-                    .put("scroll", t.scroll)
-                    .put("lang", t.language)
-                    .put("langManual", t.langManual)
-                    .put("view", t.viewMode)
-                    .put("previewScroll", t.previewScroll)
-            )
-        }
-        val json = JSONObject().put("active", activeId).put("tabs", arr).toString()
-        store.edit { it[Keys.SESSION] = json }
+        store.edit { it[Keys.SESSION] = SessionCodec.encode(tabs, activeId) }
     }
 
     suspend fun loadSession(): Session? {
         val raw = store.data.first()[Keys.SESSION] ?: return null
         return withContext(Dispatchers.IO) {
-            try {
-                val root = JSONObject(raw)
-                val arr = root.getJSONArray("tabs")
-                val tabs = ArrayList<DraftTab>()
-                for (i in 0 until arr.length()) {
-                    val o = arr.getJSONObject(i)
-                    val id = o.getString("id")
-                    val file = File(dir, "draft_$id.txt")
-                    if (!file.exists()) continue
-                    tabs.add(
-                        DraftTab(
-                            id = id,
-                            untitledNo = o.optInt("untitledNo", 1),
-                            text = file.readText(),
-                            uri = if (o.isNull("uri")) null else o.getString("uri"),
-                            name = if (o.isNull("name")) null else o.getString("name"),
-                            dirty = o.optBoolean("dirty"),
-                            crlf = o.optBoolean("crlf"),
-                            selStart = o.optInt("selStart"),
-                            selEnd = o.optInt("selEnd"),
-                            scroll = o.optInt("scroll"),
-                            language = o.optString("lang", "plain"),
-                            langManual = o.optBoolean("langManual"),
-                            viewMode = o.optString("view", "edit"),
-                            previewScroll = o.optInt("previewScroll"),
-                        )
-                    )
-                }
-                Session(tabs, root.optString("active").ifEmpty { null })
-            } catch (_: Exception) {
-                null
+            SessionCodec.parse(raw) { id ->
+                val file = File(dir, "draft_$id.txt")
+                if (file.exists()) file.readText() else null
             }
         }
     }

@@ -1,0 +1,72 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+      - name: Pasang SDK platform 34
+        run: sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Siapkan keystore dari Secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          KEYSTORE_PATH: ${{ runner.temp }}/signing/texteditor-release.jks
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "SIGNING_KEYSTORE_BASE64 belum diisi di repository Secrets" >&2
+            exit 1
+          fi
+          mkdir -p "$(dirname "$KEYSTORE_PATH")"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          Path("keystore.properties").write_text(
+              "storeFile={}\nstorePassword={}\nkeyAlias={}\nkeyPassword={}\n".format(
+                  os.environ["KEYSTORE_PATH"],
+                  os.environ["SIGNING_STORE_PASSWORD"],
+                  os.environ["SIGNING_KEY_ALIAS"],
+                  os.environ["SIGNING_KEY_PASSWORD"],
+              )
+          )
+          PY
+
+      - name: Tes dan build APK release bertanda tangan
+        run: ./gradlew :app:testDebugUnitTest :app:assembleRelease --no-daemon --console=plain
+
+      - name: Verifikasi tanda tangan APK
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          "$SDK/build-tools/34.0.0/apksigner" verify --verbose \
+            app/build/outputs/apk/release/app-release.apk
+          cp app/build/outputs/apk/release/app-release.apk \
+            "text-editor-${GITHUB_REF_NAME}.apk"
+
+      - name: Buat GitHub Release dan unggah APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "text-editor-${GITHUB_REF_NAME}.apk" \
+            --title "$GITHUB_REF_NAME - Text Editor" \
+            --generate-notes

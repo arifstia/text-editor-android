@@ -29,10 +29,13 @@ import com.example.texteditor.syntax.Tokenizer
 import com.example.texteditor.data.ThemeMode
 import com.example.texteditor.data.ViewMode
 import com.example.texteditor.export.PdfExporter
+import com.example.texteditor.find.FindEngine
 import com.example.texteditor.markdown.MarkdownParser
 import com.example.texteditor.markdown.MdDocument
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -117,7 +120,11 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     private var pdfTargetId: String? = null
     private var pendingIntent: Intent? = null
     private var autosaveJob: Job? = null
+    private var flushJob: Job? = null
     private var findJob: Job? = null
+
+    // Penulisan draf saat onStop tidak boleh ikut dibatalkan bersama viewModelScope.
+    private val persistScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var ready = false // mencegah menimpa sesi sebelum pemulihan selesai
 
     // Antrean penutupan tab (untuk "Tutup", "Tutup Lainnya", "Tutup Semua", dan keluar)
@@ -644,7 +651,8 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     /** Dipanggil dari Activity.onStop agar perubahan terakhir tidak hilang. */
     fun flushDraft() {
         autosaveJob?.cancel()
-        viewModelScope.launch { persistSession() }
+        flushJob?.cancel()
+        flushJob = persistScope.launch { persistSession() }
     }
 
     // ---- Cari & Ganti (pada tab aktif) ----
@@ -710,7 +718,9 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         val cursor = d.text.selection.min
         findJob = viewModelScope.launch {
             delay(120) // debounce
-            val result = withContext(Dispatchers.Default) { findAll(snapshot, f) }
+            val result = withContext(Dispatchers.Default) {
+                FindEngine.findAll(snapshot, f.query, f.caseSensitive, f.wholeWord)
+            }
             if (active.id != d.id) return@launch // tab berpindah saat menghitung
             val idx = if (result.isEmpty()) -1
             else result.indexOfFirst { it.first >= cursor }.let { if (it < 0) 0 else it }
@@ -724,7 +734,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         val t = text.text
         if (m.last + 1 > t.length) return
         val repl = find.replacement
-        val newText = t.replaceRange(m.first, m.last + 1, repl)
+        val newText = FindEngine.replaceAt(t, m, repl) ?: return
         onTextChange(TextFieldValue(newText, TextRange(m.first + repl.length)))
         refreshMatches(select = true)
     }
@@ -736,9 +746,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         val t = d.text.text
         viewModelScope.launch {
             val (newText, count) = withContext(Dispatchers.Default) {
-                var c = 0
-                val r = buildRegex(f).replace(t) { c++; f.replacement }
-                r to c
+                FindEngine.replaceAll(t, f.query, f.replacement, f.caseSensitive, f.wholeWord)
             }
             if (active.id != d.id) return@launch
             if (count > 0) {
@@ -749,21 +757,6 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
                 msg(R.string.no_results)
             }
         }
-    }
-
-    private fun buildRegex(f: FindState): Regex {
-        var p = Regex.escape(f.query)
-        if (f.wholeWord) p = "(?<!\\w)$p(?!\\w)"
-        return Regex(p, if (f.caseSensitive) emptySet() else setOf(RegexOption.IGNORE_CASE))
-    }
-
-    private fun findAll(t: String, f: FindState): List<IntRange> {
-        val out = ArrayList<IntRange>()
-        for (m in buildRegex(f).findAll(t)) {
-            out.add(m.range)
-            if (out.size >= 10_000) break
-        }
-        return out
     }
 
     // ---- Pengaturan ----
