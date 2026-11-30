@@ -1,5 +1,7 @@
 # Text Editor
 
+![Logo Text Editor](artwork/logo.png)
+
 Editor teks untuk Android yang dibuat dengan Kotlin, Jetpack Compose, dan Material 3. Pola arsitekturnya MVVM: `EditorViewModel` memegang seluruh state tab, sementara UI hanya mengirim aksi dan mengamati `StateFlow`/`SharedFlow`.
 
 Aplikasi ini tidak meminta izin penyimpanan. Semua berkas dibuka dan disimpan lewat Storage Access Framework (SAF).
