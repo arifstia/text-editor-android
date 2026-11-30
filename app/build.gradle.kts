@@ -6,7 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-// Kredensial signing disimpan di luar VCS supaya tidak ikut ter-push.
+// Kredensial signing disimpan di luar VCS. Tanpa itu, rilis memakai debug signing.
 val keystoreFile = rootProject.file("keystore.properties")
 val keystoreProps = Properties().apply {
     if (keystoreFile.exists()) keystoreFile.inputStream().use { load(it) }
@@ -39,7 +39,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            if (hasSigning) signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName(if (hasSigning) "release" else "debug")
         }
     }
     compileOptions {

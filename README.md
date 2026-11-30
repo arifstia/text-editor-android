@@ -62,20 +62,17 @@ keyAlias=texteditor
 keyPassword=...
 ```
 
-Berkas keystore dan `keystore.properties` sengaja tidak disimpan di repo. Tanpa keduanya, `assembleRelease` tetap berhasil tetapi menghasilkan `app-release-unsigned.apk`.
+Berkas keystore dan `keystore.properties` sengaja tidak disimpan di repo. Tanpa keduanya, `assembleRelease` memakai debug signing supaya APK tetap bisa dipasang. Dengan keduanya, APK memakai sertifikat rilis.
 
 ## Tes dan CI
 
 Tes unit berjalan di JVM tanpa emulator: `./gradlew :app:testDebugUnitTest`. Cakupannya meliputi parser Markdown, riwayat undo/redo, pencarian dan penggantian, serta kompatibilitas sesi lama. Tes instrumented untuk jalur DataStore + berkas draf ada di `src/androidTest` dan dijalankan di perangkat atau emulator.
 
-GitHub Actions menjalankan tes unit dan `assembleDebug` pada setiap push ke `main` serta pull request. Workflow release dipicu oleh tag `v*`: ia menandatangani APK memakai keystore dari repository Secrets, memverifikasi tanda tangannya, lalu membuat GitHub Release. Secrets yang diperlukan:
+GitHub Actions menjalankan tes unit dan `assembleDebug` pada setiap push ke `main` serta pull request. Workflow release dipicu oleh tag `v*`: ia menjalankan tes, membangun APK rilis dengan fallback debug signing, memverifikasi tanda tangannya, lalu membuat GitHub Release. Tidak ada repository Secrets yang perlu diisi; workflow hanya memakai `GITHUB_TOKEN` bawaan GitHub.
 
-- `SIGNING_KEYSTORE_BASE64` — isi file `.jks` dalam base64
-- `SIGNING_STORE_PASSWORD`
-- `SIGNING_KEY_ALIAS`
-- `SIGNING_KEY_PASSWORD`
+Catatan: APK dari CI memakai sertifikat debug, jadi tidak bisa menimpa instalasi lama yang memakai sertifikat rilis. Uninstall dulu kalau mau pindah ke build CI. Rilis lokal dengan `keystore.properties` tetap memakai sertifikat produksi.
 
-Cara membuat rilis berikutnya: `git tag v0.8 && git push origin v0.8`.
+Cara membuat rilis berikutnya: `git tag v0.9 && git push origin v0.9`.
 
 ## Struktur utama
 

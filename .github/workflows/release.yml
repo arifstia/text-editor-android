@@ -27,52 +27,10 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Periksa konfigurasi signing
-        id: signing
-        env:
-          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
-        run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "siap=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "siap=false" >> "$GITHUB_OUTPUT"
-            echo "SIGNING_KEYSTORE_BASE64 belum diisi; rilis otomatis dilewati." >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-      - name: Siapkan keystore dari Secrets
-        if: steps.signing.outputs.siap == 'true'
-        env:
-          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
-          KEYSTORE_PATH: ${{ runner.temp }}/signing/texteditor-release.jks
-          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
-          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
-          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "SIGNING_KEYSTORE_BASE64 belum diisi di repository Secrets" >&2
-            exit 1
-          fi
-          mkdir -p "$(dirname "$KEYSTORE_PATH")"
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
-          python3 - <<'PY'
-          import os
-          from pathlib import Path
-          Path("keystore.properties").write_text(
-              "storeFile={}\nstorePassword={}\nkeyAlias={}\nkeyPassword={}\n".format(
-                  os.environ["KEYSTORE_PATH"],
-                  os.environ["SIGNING_STORE_PASSWORD"],
-                  os.environ["SIGNING_KEY_ALIAS"],
-                  os.environ["SIGNING_KEY_PASSWORD"],
-              )
-          )
-          PY
-
-      - name: Tes dan build APK release bertanda tangan
-        if: steps.signing.outputs.siap == 'true'
+      - name: Tes dan build APK rilis
         run: ./gradlew :app:testDebugUnitTest :app:assembleRelease --no-daemon --console=plain
 
       - name: Verifikasi tanda tangan APK
-        if: steps.signing.outputs.siap == 'true'
         run: |
           SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           "$SDK/build-tools/34.0.0/apksigner" verify --verbose \
@@ -81,7 +39,6 @@ jobs:
             "text-editor-${GITHUB_REF_NAME}.apk"
 
       - name: Buat GitHub Release dan unggah APK
-        if: steps.signing.outputs.siap == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
