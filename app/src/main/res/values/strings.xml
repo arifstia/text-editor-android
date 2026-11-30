@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Text Editor</string>
+    <string name="untitled">Tanpa judul</string>
+    <string name="default_file_name">tanpa_judul.txt</string>
+
+    <!-- Menu & aksi -->
+    <string name="menu_new">Baru</string>
+    <string name="menu_open">Buka</string>
+    <string name="menu_save">Simpan</string>
+    <string name="menu_save_as">Simpan Sebagai</string>
+    <string name="menu_find">Cari &amp; Ganti</string>
+    <string name="menu_settings">Pengaturan</string>
+    <string name="more_options">Opsi lainnya</string>
+    <string name="undo">Urungkan</string>
+    <string name="redo">Ulangi</string>
+    <string name="close">Tutup</string>
+    <string name="back">Kembali</string>
+
+    <!-- Cari & Ganti -->
+    <string name="find_hint">Cari</string>
+    <string name="replace_hint">Ganti dengan</string>
+    <string name="match_case">Case sensitive</string>
+    <string name="whole_word">Kata utuh</string>
+    <string name="replace">Ganti</string>
+    <string name="replace_all">Ganti semua</string>
+    <string name="prev_match">Hasil sebelumnya</string>
+    <string name="next_match">Hasil berikutnya</string>
+    <string name="no_results">Tidak ada hasil</string>
+    <string name="match_count">%1$d dari %2$d</string>
+
+    <!-- Status bar -->
+    <string name="status_line_col">Baris %1$d, Kol %2$d</string>
+    <string name="status_words">%1$d kata</string>
+    <string name="status_chars">%1$d karakter</string>
+
+    <!-- Dialog perubahan belum disimpan -->
+    <string name="unsaved_title">Perubahan belum disimpan</string>
+    <string name="unsaved_message">Simpan perubahan pada \"%1$s\" sebelum melanjutkan?</string>
+    <string name="save">Simpan</string>
+    <string name="discard">Buang</string>
+    <string name="cancel">Batal</string>
+
+    <!-- Pengaturan -->
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_font_size">Ukuran font: %1$d sp</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Ikuti sistem</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="settings_word_wrap">Word wrap</string>
+    <string name="settings_line_numbers">Tampilkan nomor baris</string>
+
+    <!-- Pesan -->
+    <string name="msg_saved">Tersimpan</string>
+    <string name="msg_replaced_all">%1$d kecocokan diganti</string>
+    <string name="msg_draft_restored">Draf sebelumnya dipulihkan</string>
+    <string name="warn_large_file">File cukup besar (%1$.1f MB), editor mungkin terasa lambat.</string>
+    <string name="err_not_found">File tidak ditemukan. Mungkin sudah dipindah atau dihapus.</string>
+    <string name="err_access_denied">Akses ditolak. Coba \"Simpan Sebagai\" ke lokasi lain.</string>
+    <string name="err_too_large">File terlalu besar (maksimal 5 MB).</string>
+    <string name="err_encoding">Encoding file tidak didukung. Hanya UTF-8 yang bisa dibuka.</string>
+    <string name="err_storage_full">Penyimpanan penuh. Kosongkan ruang lalu coba lagi.</string>
+    <string name="err_generic">Terjadi kesalahan: %1$s</string>
+
+    <!-- Tab -->
+    <string name="untitled_n">Tanpa judul %1$d</string>
+    <string name="tab_new">Tab baru</string>
+    <string name="tab_close">Tutup</string>
+    <string name="tab_close_others">Tutup lainnya</string>
+    <string name="tab_close_all">Tutup semua</string>
+    <string name="tab_unsaved">belum disimpan</string>
+    <string name="tab_close_desc">Tutup tab %1$s</string>
+    <string name="err_max_tabs">Maksimal %1$d tab terbuka. Tutup salah satu tab terlebih dahulu.</string>
+
+    <!-- Syntax highlighting -->
+    <string name="lang_auto">Otomatis (dari ekstensi)</string>
+    <string name="lang_plain">Teks biasa</string>
+    <string name="lang_kotlin">Kotlin</string>
+    <string name="lang_java">Java</string>
+    <string name="lang_json">JSON</string>
+    <string name="lang_xml">XML/HTML</string>
+    <string name="lang_css">CSS</string>
+    <string name="lang_javascript">JavaScript</string>
+    <string name="lang_python">Python</string>
+    <string name="lang_markdown">Markdown</string>
+    <string name="status_language_desc">Bahasa: %1$s. Ketuk untuk mengganti.</string>
+    <string name="status_highlight_off">%1$s (highlight mati)</string>
+    <string name="warn_highlight_off">File lebih dari 200 KB: syntax highlighting dimatikan agar editor tetap lancar.</string>
+
+    <!-- Pratinjau Markdown -->
+    <string name="view_edit">Mode edit</string>
+    <string name="view_preview">Pratinjau</string>
+    <string name="view_split">Terpisah</string>
+    <string name="preview_loading">Memuat pratinjau…</string>
+    <string name="preview_empty">Tidak ada isi untuk ditampilkan.</string>
+    <string name="preview_truncated">Pratinjau dipotong karena dokumen terlalu panjang.</string>
+
+    <!-- Ekspor PDF dan intent dari aplikasi lain -->
+    <string name="menu_export_pdf">Ekspor PDF</string>
+    <string name="msg_pdf_exported">PDF tersimpan</string>
+    <string name="warn_pdf_truncated">PDF tersimpan, tetapi sebagian halaman terakhir dipotong.</string>
+    <string name="err_pdf_failed">Gagal membuat PDF: %1$s</string>
+    <string name="msg_shared_text">Teks dari aplikasi lain dibuka di tab baru</string>
+    <string name="about_version">Text Editor 0.6 · Kotlin, Compose, dan Material 3</string>
+</resources>
