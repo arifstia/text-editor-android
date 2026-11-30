@@ -86,4 +86,4 @@ app/src/main/java/com/example/texteditor/
 
 ## Unduh
 
-APK release yang sudah ditandatangani tersedia di [GitHub Releases](https://github.com/arifstia/text-editor-android/releases/tag/v0.6).
+APK release yang sudah ditandatangani tersedia di [GitHub Releases](https://github.com/arifstia/text-editor-android/releases/latest).
