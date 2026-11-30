@@ -3,6 +3,8 @@
 .kotlin/
 .idea/
 local.properties
+keystore.properties
+*.jks
 build/
 app/build/
 captures/
