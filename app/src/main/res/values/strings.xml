@@ -102,5 +102,5 @@
     <string name="warn_pdf_truncated">PDF tersimpan, tetapi sebagian halaman terakhir dipotong.</string>
     <string name="err_pdf_failed">Gagal membuat PDF: %1$s</string>
     <string name="msg_shared_text">Teks dari aplikasi lain dibuka di tab baru</string>
-    <string name="about_version">Text Editor 0.7 · Kotlin, Compose, dan Material 3</string>
+    <string name="about_version">Text Editor 0.8 · Kotlin, Compose, dan Material 3</string>
 </resources>

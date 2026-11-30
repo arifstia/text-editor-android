@@ -27,7 +27,20 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Periksa konfigurasi signing
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "siap=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "siap=false" >> "$GITHUB_OUTPUT"
+            echo "SIGNING_KEYSTORE_BASE64 belum diisi; rilis otomatis dilewati." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Siapkan keystore dari Secrets
+        if: steps.signing.outputs.siap == 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
           KEYSTORE_PATH: ${{ runner.temp }}/signing/texteditor-release.jks
@@ -55,9 +68,11 @@ jobs:
           PY
 
       - name: Tes dan build APK release bertanda tangan
+        if: steps.signing.outputs.siap == 'true'
         run: ./gradlew :app:testDebugUnitTest :app:assembleRelease --no-daemon --console=plain
 
       - name: Verifikasi tanda tangan APK
+        if: steps.signing.outputs.siap == 'true'
         run: |
           SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           "$SDK/build-tools/34.0.0/apksigner" verify --verbose \
@@ -66,6 +81,7 @@ jobs:
             "text-editor-${GITHUB_REF_NAME}.apk"
 
       - name: Buat GitHub Release dan unggah APK
+        if: steps.signing.outputs.siap == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
